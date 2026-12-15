@@ -1,0 +1,18 @@
+# Build outputs
+build/
+*.exe
+*.res
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# Local user data, themes & presets (keep personal configs out of repo)
+MydeskData/
+
+# IDE & OS
+.vscode/
+.vs/
+*.user
+.DS_Store
+Thumbs.db
