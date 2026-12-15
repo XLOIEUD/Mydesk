@@ -193,7 +193,7 @@ AppConfig YamlStore::CreateDefaultConfig() {
     return cfg;
 }
 
-void YamlStore::EnsureBootstrapped(IWICImagingFactory* /*wic*/) {
+void YamlStore::EnsureBootstrapped() {
     std::error_code ec;
     fs::path themesRoot(GetThemesRootDir());
     fs::create_directories(GetPresetsRootDir(), ec);

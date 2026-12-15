@@ -111,8 +111,8 @@ bool DockWindow::Create(HINSTANCE hInstance) {
     hInstance_ = hInstance;
     if (!InitDeviceIndependentResources()) return false;
 
-    // Bootstrap MydeskData/config.yaml + themes/default + themes/anime (256px pre-baked icons!)
-    YamlStore::EnsureBootstrapped(wicFactory_);
+    // Bootstrap MydeskData/config.yaml + themes/default on first launch
+    YamlStore::EnsureBootstrapped();
     config_ = YamlStore::LoadConfig();
     activeTheme_ = YamlStore::LoadTheme(config_.activeTheme);
 

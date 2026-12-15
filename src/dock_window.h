@@ -25,7 +25,6 @@ public:
     void ShowDock();
     void HideDock();
     void Toggle();
-    HWND Handle() const { return hwnd_; }
 
 private:
     struct IconAnimState {

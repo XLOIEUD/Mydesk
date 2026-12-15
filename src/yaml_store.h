@@ -13,8 +13,8 @@ public:
     static std::wstring GetThemesRootDir();
     static std::wstring GetPresetsRootDir();
 
-    // Bootstraps MydeskData/config.yaml + themes/default + themes/anime on first launch
-    static void EnsureBootstrapped(IWICImagingFactory* wic);
+    // Bootstraps MydeskData/config.yaml + themes/default on first launch
+    static void EnsureBootstrapped();
 
     static AppConfig LoadConfig();
     static bool SaveConfig(const AppConfig& cfg);

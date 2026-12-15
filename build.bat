@@ -30,6 +30,5 @@ g++ -std=c++20 -O3 -flto -s -Wall -Wextra -DUNICODE -D_UNICODE -DWINVER=0x0A00 -
 
 if errorlevel 1 exit /b 1
 copy /Y build\Mydesk.exe Mydesk.exe >nul
-if exist ..\MydeskData copy /Y build\Mydesk.exe ..\Mydesk.exe >nul
 echo Build succeeded: build\Mydesk.exe
 endlocal

@@ -23,17 +23,13 @@ namespace mydesk {
 namespace {
 
 // DWM_WINDOW_CORNER_PREFERENCE values
-constexpr DWORD kDwmwcpDefault = 0;
 constexpr DWORD kDwmwcpDoNotRound = 1;
 constexpr DWORD kDwmwcpRound = 2;
-constexpr DWORD kDwmwcpRoundSmall = 3;
 
 // DWM_SYSTEMBACKDROP_TYPE values (Win11 22H2+)
-constexpr DWORD kDwmsbtAuto = 0;
 constexpr DWORD kDwmsbtNone = 1;
 constexpr DWORD kDwmsbtMainWindow = 2;      // Mica
 constexpr DWORD kDwmsbtTransientWindow = 3; // Acrylic
-constexpr DWORD kDwmsbtTabbedWindow = 4;    // Mica Alt
 
 D2D1_COLOR_F Rgba(uint8_t r, uint8_t g, uint8_t b, float a = 1.0f) {
     return D2D1::ColorF(r / 255.0f, g / 255.0f, b / 255.0f, a);
@@ -110,34 +106,24 @@ FluentPalette Win11Theme::BuildPalette(ThemeMode mode) {
         p.backdropTint     = Rgba(24, 24, 28, 0.72f);
         p.surfaceCard      = Rgba(255, 255, 255, 0.045f);
         p.surfaceHover     = Rgba(255, 255, 255, 0.095f);
-        p.surfacePressed   = Rgba(255, 255, 255, 0.06f);
         p.surfaceActiveTab = Rgba(255, 255, 255, 0.11f);
         p.borderSubtle     = Rgba(255, 255, 255, 0.09f);
-        p.borderSpecular   = Rgba(255, 255, 255, 0.16f);
         p.textPrimary      = Rgba(248, 249, 252, 0.96f);
         p.textSecondary    = Rgba(205, 210, 220, 0.80f);
         p.textMuted        = Rgba(165, 170, 182, 0.60f);
         p.dangerHover      = Rgba(232, 65, 65, 0.28f);
-        p.handleGlow       = D2D1::ColorF(p.accent.r, p.accent.g, p.accent.b, 0.88f);
-        p.dropOverlay      = D2D1::ColorF(p.accent.r, p.accent.g, p.accent.b, 0.18f);
-        p.dwmBorderColor   = RGB(68, 68, 76);
     } else {
         p.accent = D2D1::ColorF(ar, ag, ab, 1.0f);
         p.accentHover = D2D1::ColorF(ar * 0.88f, ag * 0.88f, ab * 0.88f, 1.0f);
         p.backdropTint     = Rgba(246, 248, 252, 0.76f);
         p.surfaceCard      = Rgba(255, 255, 255, 0.55f);
         p.surfaceHover     = Rgba(0, 0, 0, 0.055f);
-        p.surfacePressed   = Rgba(0, 0, 0, 0.09f);
         p.surfaceActiveTab = Rgba(255, 255, 255, 0.82f);
         p.borderSubtle     = Rgba(0, 0, 0, 0.08f);
-        p.borderSpecular   = Rgba(255, 255, 255, 0.85f);
         p.textPrimary      = Rgba(24, 26, 32, 0.95f);
         p.textSecondary    = Rgba(72, 78, 90, 0.82f);
         p.textMuted        = Rgba(110, 118, 132, 0.68f);
         p.dangerHover      = Rgba(216, 48, 48, 0.16f);
-        p.handleGlow       = D2D1::ColorF(p.accent.r, p.accent.g, p.accent.b, 0.90f);
-        p.dropOverlay      = D2D1::ColorF(p.accent.r, p.accent.g, p.accent.b, 0.14f);
-        p.dwmBorderColor   = RGB(212, 216, 224);
     }
     return p;
 }
@@ -169,10 +155,6 @@ void Win11Theme::ApplyWindowBackdrop(HWND hwnd, bool isDark, bool useAcrylic, bo
 void Win11Theme::ApplyWindowCorner(HWND hwnd, bool rounded) {
     DWORD pref = rounded ? kDwmwcpRound : kDwmwcpDoNotRound;
     DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &pref, sizeof(pref));
-}
-
-void Win11Theme::ApplyWindowBorder(HWND hwnd, COLORREF borderColor) {
-    DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
 }
 
 void Win11Theme::ClearWindowBorder(HWND hwnd) {

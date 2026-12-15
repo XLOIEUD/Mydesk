@@ -1,22 +1,8 @@
 #include "brand_icon.h"
 
-#include <cstdint>
-#include <vector>
-#include <fstream>
-#include <cstring>
-#include <algorithm>
-
 namespace mydesk {
 
 namespace {
-
-template <typename T>
-void SafeRelease(T*& p) {
-    if (p) {
-        p->Release();
-        p = nullptr;
-    }
-}
 
 void DrawMydeskVectorGlyph(ID2D1Factory* factory, ID2D1RenderTarget* rt, float sizePx, bool lightInk) {
     float s = sizePx / 256.0f;
@@ -124,12 +110,11 @@ void DrawMydeskVectorGlyph(ID2D1Factory* factory, ID2D1RenderTarget* rt, float s
     solidBrush->Release();
 }
 
-bool RenderToBgraBuffer(ID2D1Factory* factory, int sizePx, bool lightInk,
-                        std::vector<uint8_t>& outStraightBgra, HBITMAP* outDib = nullptr) {
+HBITMAP RenderToDibBitmap(ID2D1Factory* factory, int sizePx, bool lightInk) {
     HDC screenDC = GetDC(nullptr);
     HDC memDC = CreateCompatibleDC(screenDC);
     ReleaseDC(nullptr, screenDC);
-    if (!memDC) return false;
+    if (!memDC) return nullptr;
 
     BITMAPINFO bmi{};
     bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
@@ -144,7 +129,7 @@ bool RenderToBgraBuffer(ID2D1Factory* factory, int sizePx, bool lightInk,
     if (!hBmp || !bits) {
         if (hBmp) DeleteObject(hBmp);
         DeleteDC(memDC);
-        return false;
+        return nullptr;
     }
     HBITMAP oldBmp = static_cast<HBITMAP>(SelectObject(memDC, hBmp));
 
@@ -166,88 +151,14 @@ bool RenderToBgraBuffer(ID2D1Factory* factory, int sizePx, bool lightInk,
         rt->Release();
     }
 
-    if (ok) {
-        size_t bytes = static_cast<size_t>(sizePx) * sizePx * 4;
-        outStraightBgra.resize(bytes);
-        const uint8_t* src = static_cast<const uint8_t*>(bits);
-        // Un-premultiply for standard straight-alpha PNG/ICO encoding
-        for (size_t i = 0; i < bytes; i += 4) {
-            uint8_t a = src[i + 3];
-            outStraightBgra[i + 3] = a;
-            if (a == 0) {
-                outStraightBgra[i + 0] = outStraightBgra[i + 1] = outStraightBgra[i + 2] = 0;
-            } else if (a == 255) {
-                outStraightBgra[i + 0] = src[i + 0];
-                outStraightBgra[i + 1] = src[i + 1];
-                outStraightBgra[i + 2] = src[i + 2];
-            } else {
-                outStraightBgra[i + 0] = static_cast<uint8_t>(std::min(255, (src[i + 0] * 255 + a / 2) / a));
-                outStraightBgra[i + 1] = static_cast<uint8_t>(std::min(255, (src[i + 1] * 255 + a / 2) / a));
-                outStraightBgra[i + 2] = static_cast<uint8_t>(std::min(255, (src[i + 2] * 255 + a / 2) / a));
-            }
-        }
-    }
-
     SelectObject(memDC, oldBmp);
     DeleteDC(memDC);
 
-    if (ok && outDib) {
-        *outDib = hBmp;
-    } else {
+    if (!ok) {
         DeleteObject(hBmp);
+        return nullptr;
     }
-    return ok;
-}
-
-bool EncodeBgraToPngBytes(IWICImagingFactory* wic, int sizePx,
-                          std::vector<uint8_t>& straightBgra,
-                          std::vector<uint8_t>& outPng) {
-    IStream* memStream = nullptr;
-    if (FAILED(CreateStreamOnHGlobal(nullptr, TRUE, &memStream)) || !memStream) return false;
-
-    IWICBitmapEncoder* enc = nullptr;
-    if (FAILED(wic->CreateEncoder(GUID_ContainerFormatPng, nullptr, &enc)) || !enc) {
-        memStream->Release();
-        return false;
-    }
-
-    bool ok = false;
-    if (SUCCEEDED(enc->Initialize(memStream, WICBitmapEncoderNoCache))) {
-        IWICBitmapFrameEncode* frame = nullptr;
-        IPropertyBag2* props = nullptr;
-        if (SUCCEEDED(enc->CreateNewFrame(&frame, &props)) && frame) {
-            if (SUCCEEDED(frame->Initialize(props))) {
-                frame->SetSize(static_cast<UINT>(sizePx), static_cast<UINT>(sizePx));
-                WICPixelFormatGUID fmt = GUID_WICPixelFormat32bppBGRA;
-                frame->SetPixelFormat(&fmt);
-                if (SUCCEEDED(frame->WritePixels(static_cast<UINT>(sizePx), static_cast<UINT>(sizePx * 4),
-                                                 static_cast<UINT>(straightBgra.size()), straightBgra.data())) &&
-                    SUCCEEDED(frame->Commit()) && SUCCEEDED(enc->Commit())) {
-                    ok = true;
-                }
-            }
-            SafeRelease(props);
-            SafeRelease(frame);
-        }
-    }
-    SafeRelease(enc);
-
-    if (ok) {
-        HGLOBAL hMem = nullptr;
-        if (SUCCEEDED(GetHGlobalFromStream(memStream, &hMem)) && hMem) {
-            SIZE_T sz = GlobalSize(hMem);
-            void* ptr = GlobalLock(hMem);
-            if (ptr && sz > 0) {
-                outPng.resize(sz);
-                std::memcpy(outPng.data(), ptr, sz);
-                GlobalUnlock(hMem);
-            } else {
-                ok = false;
-            }
-        }
-    }
-    memStream->Release();
-    return ok;
+    return hBmp;
 }
 
 } // namespace
@@ -272,11 +183,8 @@ bool BrandIcon::IsTaskbarDark() {
 HICON BrandIcon::CreateVectorHIcon(ID2D1Factory* d2dFactory, int sizePx, bool lightInk) {
     if (!d2dFactory || sizePx < 16) return nullptr;
 
-    std::vector<uint8_t> dummy;
-    HBITMAP hColor = nullptr;
-    if (!RenderToBgraBuffer(d2dFactory, sizePx, lightInk, dummy, &hColor) || !hColor) {
-        return nullptr;
-    }
+    HBITMAP hColor = RenderToDibBitmap(d2dFactory, sizePx, lightInk);
+    if (!hColor) return nullptr;
 
     HBITMAP hMask = CreateBitmap(sizePx, sizePx, 1, 1, nullptr);
     ICONINFO ii{};
@@ -288,50 +196,6 @@ HICON BrandIcon::CreateVectorHIcon(ID2D1Factory* d2dFactory, int sizePx, bool li
     DeleteObject(hColor);
     if (hMask) DeleteObject(hMask);
     return hIcon;
-}
-
-bool BrandIcon::WriteMultiSizeIco(ID2D1Factory* d2dFactory, IWICImagingFactory* wic, const std::wstring& icoPath) {
-    if (!d2dFactory || !wic) return false;
-
-    const int sizes[] = { 16, 24, 32, 48, 64, 256 };
-    constexpr uint16_t count = static_cast<uint16_t>(sizeof(sizes) / sizeof(sizes[0]));
-    std::vector<std::vector<uint8_t>> pngFrames(count);
-
-    for (uint16_t i = 0; i < count; ++i) {
-        std::vector<uint8_t> bgra;
-        if (!RenderToBgraBuffer(d2dFactory, sizes[i], false, bgra)) return false;
-        if (!EncodeBgraToPngBytes(wic, sizes[i], bgra, pngFrames[i])) return false;
-    }
-
-    std::ofstream ofs(icoPath.c_str(), std::ios::binary | std::ios::trunc);
-    if (!ofs.is_open()) return false;
-
-    // ICONDIR header (6 bytes)
-    uint16_t hdr[3] = { 0, 1, count };
-    ofs.write(reinterpret_cast<const char*>(hdr), sizeof(hdr));
-
-    uint32_t offset = 6 + count * 16;
-    for (uint16_t i = 0; i < count; ++i) {
-        uint8_t entry[16]{};
-        entry[0] = (sizes[i] >= 256) ? 0 : static_cast<uint8_t>(sizes[i]);
-        entry[1] = (sizes[i] >= 256) ? 0 : static_cast<uint8_t>(sizes[i]);
-        entry[2] = 0;
-        entry[3] = 0;
-        uint16_t planes = 1;
-        uint16_t bpp = 32;
-        uint32_t imgSize = static_cast<uint32_t>(pngFrames[i].size());
-        std::memcpy(entry + 4, &planes, 2);
-        std::memcpy(entry + 6, &bpp, 2);
-        std::memcpy(entry + 8, &imgSize, 4);
-        std::memcpy(entry + 12, &offset, 4);
-        ofs.write(reinterpret_cast<const char*>(entry), 16);
-        offset += imgSize;
-    }
-
-    for (uint16_t i = 0; i < count; ++i) {
-        ofs.write(reinterpret_cast<const char*>(pngFrames[i].data()), pngFrames[i].size());
-    }
-    return ofs.good();
 }
 
 } // namespace mydesk
