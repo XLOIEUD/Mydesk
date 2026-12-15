@@ -17,16 +17,14 @@
 
 ## 📸 实景预览
 
-**顶部纯透明悬浮 Dock（支持二次元自定义图标主题 + 120Hz 鱼眼波浪放大 + Win11 气泡）**
-
+### 完整桌面实景 · 二次元主题 & 原版主题一键切换
 <p align="center">
-  <img src="assets/preview_dock.png" alt="Mydesk Floating Dock Preview" width="100%" />
+  <img src="assets/showcase_desktop.png" alt="Mydesk Full Desktop & Dual Theme Showcase" width="100%" />
 </p>
 
-**原生 Direct2D 控制面板（一键切换原版 / 二次元主题、大图自动 256px 裁切圆角、预设导入导出）**
-
+### 原生 Direct2D 控制面板 · 主题 / 精细换装 / 弹簧动效
 <p align="center">
-  <img src="assets/preview_panel.png" alt="Mydesk Control Panel Preview" width="85%" />
+  <img src="assets/showcase_panel.png" alt="Mydesk Control Panel Bento Showcase" width="100%" />
 </p>
 
 ---
