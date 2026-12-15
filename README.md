@@ -17,12 +17,17 @@
 
 ## 📸 实景预览
 
+### 120Hz 弹簧鱼眼动效 · 贴边自动隐藏实录
+<p align="center">
+  <img src="assets/showcase_motion.gif" alt="Mydesk 120Hz Spring Fisheye & Auto-Hide Demo" width="100%" />
+</p>
+
 ### 完整桌面实景 · 二次元主题 & 原版主题一键切换
 <p align="center">
   <img src="assets/showcase_desktop.png" alt="Mydesk Full Desktop & Dual Theme Showcase" width="100%" />
 </p>
 
-### 原生 Direct2D 控制面板 · 主题 / 精细换装 / 弹簧动效
+### 原生 Direct2D 控制面板 · 全功能 Bento 一览
 <p align="center">
   <img src="assets/showcase_panel.png" alt="Mydesk Control Panel Bento Showcase" width="100%" />
 </p>
