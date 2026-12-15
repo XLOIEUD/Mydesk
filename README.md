@@ -15,9 +15,25 @@
 
 ---
 
+## 📸 实景预览
+
+**顶部纯透明悬浮 Dock（支持二次元自定义图标主题 + 120Hz 鱼眼波浪放大 + Win11 气泡）**
+
+<p align="center">
+  <img src="assets/preview_dock.png" alt="Mydesk Floating Dock Preview" width="100%" />
+</p>
+
+**原生 Direct2D 控制面板（一键切换原版 / 二次元主题、大图自动 256px 裁切圆角、预设导入导出）**
+
+<p align="center">
+  <img src="assets/preview_panel.png" alt="Mydesk Control Panel Preview" width="85%" />
+</p>
+
+---
+
 ## ✨ 为什么做 Mydesk？
 
-厌倦了 Electron / WebView 桌面工具动辄 150~300 MB 的内存开销，以及老牌启动器年久失修的界面与“替 QQ/微信背内存锅”的进程树统计？
+厌倦了 Electron / WebView 桌面工具动辄 150~300 MB 的内存开销？
 
 **Mydesk** 不依赖任何第三方框架（无 Electron、无 .NET 运行时、无 WebView2），完全使用 **纯原生 C++20 + Win32 Layered Window + Direct2D / DirectWrite / WIC** 从零构建，将 macOS 风格的丝滑鱼眼 Dock 与 Windows 11 Fluent 美学合二为一。
 
@@ -29,7 +45,7 @@
 | **待机工作集内存** | **~0.27 MB**（收起自动回收工作集） | 120 ~ 300 MB+ |
 | **待机 CPU 占用** | **0.00%**（静止时完全关闭渲染定时器） | 0.5% ~ 3% |
 | **启动速度** | **< 0.25 秒** | 2 ~ 5 秒 |
-| **进程树归属** | **Explorer COM 委托启动**（绝不替 QQ/微信背内存锅） | 子进程常归入启动器名下 |
+| **进程树归属** | **Explorer COM 委托启动**（子进程独立归类） | 子进程常归入启动器名下 |
 
 ---
 
