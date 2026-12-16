@@ -65,7 +65,7 @@ private:
         SliderWaveRadius,
         ToggleEdge,
         ToggleAutoHide,
-        ToggleDoubleClick,
+        ToggleClickDebounce,
         ToggleAutoStart,
         ResetPhysicsBtn
     };

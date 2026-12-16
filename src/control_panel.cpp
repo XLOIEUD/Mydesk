@@ -630,7 +630,7 @@ void ControlPanelWindow::RenderSettingsTab(const D2D1_RECT_F& area) {
 
     drawSwitchRow(L"停靠在屏幕底部（关闭 = 停靠在屏幕顶部）", config_->dockEdge == DockEdge::Bottom, HitKind::ToggleEdge);
     drawSwitchRow(L"贴边自动隐藏（鼠标移到屏幕边缘瞬间滑出）", config_->autoHide, HitKind::ToggleAutoHide);
-    drawSwitchRow(L"左键双击启动软件（关闭 = 单击直接启动）", config_->doubleClickLaunch, HitKind::ToggleDoubleClick);
+    drawSwitchRow(L"智能连击防抖（单击即开，短时间连击只启动一次）", config_->clickDebounce, HitKind::ToggleClickDebounce);
     drawSwitchRow(L"开机自动启动 Mydesk", ShellUtils::IsAutoStartEnabled(), HitKind::ToggleAutoStart);
 
     D2D1_RECT_F rstBtn = D2D1::RectF(area.left, y + 6.0f, area.left + 200.0f, y + 40.0f);
@@ -789,8 +789,8 @@ void ControlPanelWindow::OnLeftUp(float x, float y) {
             if (onDockSync_) onDockSync_(false);
             InvalidateRect(hwnd_, nullptr, FALSE);
             break;
-        case HitKind::ToggleDoubleClick:
-            config_->doubleClickLaunch = !config_->doubleClickLaunch;
+        case HitKind::ToggleClickDebounce:
+            config_->clickDebounce = !config_->clickDebounce;
             YamlStore::SaveConfig(*config_);
             if (onDockSync_) onDockSync_(false);
             InvalidateRect(hwnd_, nullptr, FALSE);

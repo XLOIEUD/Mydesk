@@ -118,7 +118,7 @@ bool DockWindow::Create(HINSTANCE hInstance) {
 
     WNDCLASSEXW wc{};
     wc.cbSize = sizeof(wc);
-    wc.style = CS_DBLCLKS;
+    wc.style = 0;
     wc.lpfnWndProc = StaticWndProc;
     wc.hInstance = hInstance_;
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
@@ -606,6 +606,22 @@ int DockWindow::HitTestIcon(float xDip, float yDip) const {
     return -1;
 }
 
+void DockWindow::HandleIconClick(int idx) {
+    if (idx < 0 || idx >= static_cast<int>(config_.items.size())) return;
+    if (config_.clickDebounce) {
+        constexpr ULONGLONG kBurstCooldownMs = 850;
+        ULONGLONG now = GetTickCount64();
+        if (idx == lastClickItemIndex_ && (now - lastClickTick_) < kBurstCooldownMs) {
+            // Part of the same rapid 2x/3x click burst: extend cooldown and ignore duplicate launch
+            lastClickTick_ = now;
+            return;
+        }
+        lastClickItemIndex_ = idx;
+        lastClickTick_ = now;
+    }
+    TriggerLaunchAt(idx);
+}
+
 void DockWindow::TriggerLaunchAt(int idx) {
     if (idx < 0 || idx >= static_cast<int>(config_.items.size())) return;
     // Playful macOS-style spring hop feedback!
@@ -906,6 +922,7 @@ void DockWindow::SaveConfig() {
 }
 
 void DockWindow::Relayout() {
+    lastClickItemIndex_ = -1;
     ComputeWindowGeometry();
     RenderFrame();
 }
@@ -1109,22 +1126,9 @@ LRESULT DockWindow::WndProc(UINT msg, WPARAM wParam, LPARAM lParam) {
             pressedIndex_ = -1;
             dragCandidateIndex_ = -1;
             StartAnimLoop();
-            if (clicked && !config_.doubleClickLaunch) {
-                TriggerLaunchAt(released);
+            if (clicked) {
+                HandleIconClick(released);
             }
-            return 0;
-        }
-        case WM_LBUTTONDBLCLK: {
-            float x = static_cast<float>(GET_X_LPARAM(lParam)) / dpiScale_;
-            float y = static_cast<float>(GET_Y_LPARAM(lParam)) / dpiScale_;
-            pressedIndex_ = -1;
-            dragCandidateIndex_ = -1;
-            draggingIndex_ = -1;
-            if (config_.doubleClickLaunch) {
-                int idx = HitTestIcon(x, y);
-                if (idx >= 0) TriggerLaunchAt(idx);
-            }
-            StartAnimLoop();
             return 0;
         }
         case WM_RBUTTONUP: {

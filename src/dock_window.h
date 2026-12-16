@@ -57,6 +57,7 @@ private:
 
     // Interactions
     int HitTestIcon(float xDip, float yDip) const;
+    void HandleIconClick(int idx);
     void TriggerLaunchAt(int idx);
     void OnRightClick(float xDip, float yDip);
     void OnDropFiles(HDROP hDrop);
@@ -137,6 +138,8 @@ private:
     bool animRunning_ = false;
     bool contextMenuOpen_ = false;
     ULONGLONG mouseLeaveTick_ = 0;
+    int lastClickItemIndex_ = -1;
+    ULONGLONG lastClickTick_ = 0;
     LARGE_INTEGER lastFrameTime_{};
     LARGE_INTEGER perfFreq_{};
 };

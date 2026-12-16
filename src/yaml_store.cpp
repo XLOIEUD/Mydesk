@@ -136,7 +136,7 @@ AppConfig YamlStore::CreateDefaultConfig() {
     cfg.dockEdge = DockEdge::Top;
     cfg.themeMode = ThemeMode::System;
     cfg.autoHide = true;
-    cfg.doubleClickLaunch = true;
+    cfg.clickDebounce = true;
     cfg.baseIconDip = 46.0f;
     cfg.maxHoverScale = 1.55f;
     cfg.waveRadiusDip = 115.0f;
@@ -332,7 +332,7 @@ bool YamlStore::SaveConfig(const AppConfig& cfg) {
     ofs << "dockEdge: " << (cfg.dockEdge == DockEdge::Bottom ? "bottom" : "top") << "             # 停靠位置: top (顶部) 或 bottom (底部)\n";
     ofs << "themeMode: " << static_cast<int>(cfg.themeMode) << "              # 气泡深浅色: 0=跟随系统, 1=深色, 2=浅色\n";
     ofs << "autoHide: " << (cfg.autoHide ? "true" : "false") << "            # 贴边自动隐藏\n";
-    ofs << "doubleClickLaunch: " << (cfg.doubleClickLaunch ? "true" : "false") << "   # true=双击左键启动, false=单击启动\n";
+    ofs << "clickDebounce: " << (cfg.clickDebounce ? "true" : "false") << "       # true=智能连击防抖(单击即开, 短时间连击只启动一次)\n";
     ofs << std::fixed << std::setprecision(2);
     ofs << "baseIconSize: " << cfg.baseIconDip << "       # 图标基础尺寸 (36 ~ 64)\n";
     ofs << "hoverZoomScale: " << cfg.maxHoverScale << "      # 悬停鱼眼放大倍率 (1.00 ~ 2.00)\n";
@@ -392,7 +392,7 @@ static AppConfig ParseConfigYamlStream(std::istream& is) {
                 else if (k == "dockEdge") cfg.dockEdge = (v == "bottom") ? DockEdge::Bottom : DockEdge::Top;
                 else if (k == "themeMode") cfg.themeMode = static_cast<ThemeMode>(std::clamp(ParseIntA(v, 0), 0, 2));
                 else if (k == "autoHide") cfg.autoHide = ParseBoolA(v, true);
-                else if (k == "doubleClickLaunch") cfg.doubleClickLaunch = ParseBoolA(v, true);
+                else if (k == "clickDebounce") cfg.clickDebounce = ParseBoolA(v, true);
                 else if (k == "baseIconSize") cfg.baseIconDip = std::clamp(ParseFloatA(v, 46.0f), 32.0f, 72.0f);
                 else if (k == "hoverZoomScale") cfg.maxHoverScale = std::clamp(ParseFloatA(v, 1.55f), 1.0f, 2.2f);
                 else if (k == "waveRadius") cfg.waveRadiusDip = std::clamp(ParseFloatA(v, 115.0f), 50.0f, 240.0f);
@@ -555,7 +555,7 @@ bool YamlStore::ExportPreset(const std::wstring& destFolder,
     ofs << "dockEdge: " << (exportedCfg.dockEdge == DockEdge::Bottom ? "bottom" : "top") << "\n";
     ofs << "themeMode: " << static_cast<int>(exportedCfg.themeMode) << "\n";
     ofs << "autoHide: " << (exportedCfg.autoHide ? "true" : "false") << "\n";
-    ofs << "doubleClickLaunch: " << (exportedCfg.doubleClickLaunch ? "true" : "false") << "\n";
+    ofs << "clickDebounce: " << (exportedCfg.clickDebounce ? "true" : "false") << "\n";
     ofs << std::fixed << std::setprecision(2);
     ofs << "baseIconSize: " << exportedCfg.baseIconDip << "\n";
     ofs << "hoverZoomScale: " << exportedCfg.maxHoverScale << "\n";

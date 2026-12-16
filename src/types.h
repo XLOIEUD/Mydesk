@@ -45,7 +45,7 @@ struct AppConfig {
     DockEdge dockEdge = DockEdge::Top;
     ThemeMode themeMode = ThemeMode::System;
     bool autoHide = true;
-    bool doubleClickLaunch = true;
+    bool clickDebounce = true;
     float baseIconDip = 46.0f;     // 36 ~ 64
     float maxHoverScale = 1.55f;   // 1.00 ~ 2.00
     float waveRadiusDip = 115.0f;  // 60 ~ 200
